@@ -42,8 +42,8 @@ Modelo de Machine Learning em Python que analisa transações bancárias e decid
 
 ```powershell
 # 1. Clonar o repositório
-git clone <url-do-repositorio>
-cd <pasta-do-repositorio>
+git clone https://github.com/JuniaBS/-detector-fraudes-banco-elas.git
+cd -- -detector-fraudes-banco-elas
 
 # 2. Criar e ativar o ambiente virtual
 py -3.11 -m venv .venv
