@@ -1,6 +1,5 @@
 # 🛡️ Detector de Fraudes do Banco Elas
 
-> **Trilha de Dados e IA • ElasTech** — Projeto 3
 > **Equipe 3:**  Belinessa, Camila Lopes, Edlaine, Júnia, Vitoria Moraes(Karen) e Taomara
 
 Modelo de Machine Learning em Python que analisa transações bancárias e decide se cada uma é **suspeita de fraude** ou **normal**. Ele será o "cérebro" que, no Projeto Final, vai barrar transações suspeitas antes que o dinheiro saia da conta da cliente.
