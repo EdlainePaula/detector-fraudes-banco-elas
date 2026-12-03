@@ -1,7 +1,7 @@
 # 🛡️ Detector de Fraudes do Banco Elas
 
 > **Trilha de Dados e IA • ElasTech** — Projeto 3
-> **Equipe 3:** Belinessa, Camila Lopes, Edlaine, Júnia, Karen e Taomara
+> **Equipe 3:**  Belinessa, Camila Lopes, Edlaine, Júnia, Vitoria Moraes(Karen) e Taomara
 
 Modelo de Machine Learning em Python que analisa transações bancárias e decide se cada uma é **suspeita de fraude** ou **normal**. Ele será o "cérebro" que, no Projeto Final, vai barrar transações suspeitas antes que o dinheiro saia da conta da cliente.
 
@@ -16,7 +16,7 @@ Modelo de Machine Learning em Python que analisa transações bancárias e decid
 
 ### 🔎 Padrão do golpe encontrado
 
-> _"[Preencher com a frase da Parte 2. Ex.: As fraudes acontecem de madrugada, com valor alto, via Pix, para contas recém-criadas.]"_
+As fraudes se concentram durante a madrugada, principalmente entre 0h e 4h, com maior ocorrência em transações via Pix.
 
 ---
 
@@ -28,7 +28,7 @@ Modelo de Machine Learning em Python que analisa transações bancárias e decid
 │   ├── projeto.ipynb              # Notebook com todas as etapas (limpeza → modelo → previsão)
 │   ├── transacoes_equipe_07.csv   # Base de dados da equipe
 │   ├── modelo_fraude.joblib       # Modelo treinado (gerado na Parte 5)
-│   └── colunas.joblib             # Lista de colunas usadas no treino (gerado na Parte 5)
+│   └── colunas.joblib             # Colunas usadas pelo modelo
 ├── requirements.txt               # Bibliotecas e versões usadas
 ├── .gitignore
 └── README.md
@@ -56,7 +56,7 @@ pip install -r requirements.txt
 > 💡 Se o `pip` der erro de certificado (`CERTIFICATE_VERIFY_FAILED`), use:
 > `pip install --use-feature=truststore -r requirements.txt`
 
-**4.** Abra `ml/projeto.ipynb` no VS Code, clique em **Select Kernel** (canto superior direito) e escolha o `.venv`.
+**4.** Abra a pasta raiz do projeto no VS Code, abra `ml/projeto.ipynb`, clique em **Select Kernel** (canto superior direito) e escolha o `.venv`.
 
 **5.** Rode tudo com **Restart → Run All**. O notebook deve rodar do começo ao fim sem erros.
 
@@ -70,7 +70,7 @@ pip install -r requirements.txt
 | 2 | **Investigar o golpe** | Taxa geral de fraude, `groupby` em várias colunas e criação da coluna `hora` para revelar o padrão. |
 | 3 | **Primeiro modelo** | `DummyClassifier` como base de comparação e `DecisionTreeClassifier(max_depth=4)`, com regras (`export_text`), matriz de confusão e `classification_report`. |
 | 4 | **Comparar modelos** | Validação cruzada (5 folds estratificados) entre Árvore e Floresta Aleatória, mais o teste **com e sem** a coluna nova. |
-| 5 | **Salvar e prever** | Treino com 100% dos dados, salvamento dos `.joblib` e função `prever(transacao: dict)` testada com uma transação suspeita e uma normal. |
+| 5 | **Salvar e prever** | Treino com 100% dos dados, salvamento de `modelo_fraude.joblib` e `colunas.joblib`, e função `prever(transacao)` testada com transações de exemplo. |
 
 ---
 
@@ -99,20 +99,24 @@ pip install -r requirements.txt
 
 ## 📊 Resultados
 
-| Modelo | Precisão (CV) | Recall (CV) |
-|--------|:-------------:|:-----------:|
-| Dummy (chutador) | — | — |
-| Árvore de Decisão **sem** `hora` | _x.xx_ | _x.xx_ |
-| Árvore de Decisão **com** `hora` | _x.xx_ | _x.xx_ |
-| Floresta Aleatória | _x.xx_ | _x.xx_ |
+| Modelo | F1-Score (CV) |
+|--------|:--------------:|
+| Árvore de Decisão **com** `hora` | 0,742 |
+| Árvore de Decisão **sem** `hora` | 0,797 |
+| Floresta Aleatória **com** `hora` | 0,813 |
+| Floresta Aleatória **sem** `hora` | 0,813 |
 
-**Modelo escolhido:** _[preencher]_
+**Modelo escolhido:** Floresta Aleatória.
 
-**Justificativa:** _[Qual erro custa mais para o Banco Elas: bloquear uma cliente honesta ou deixar a fraude passar? Por isso a métrica mais importante é Precisão/Recall.]_
+**Justificativa:** apresentou o melhor F1-Score na validação cruzada e manteve o mesmo desempenho com ou sem a variável `hora`.
+
+Além da validação com o limiar padrão de 0,5, o notebook calcula novamente as métricas da Floresta usando probabilidades out-of-fold e o limiar de 0,3, que é o mesmo adotado no deploy. Essa análise permite comparar o modelo no cenário real de uso e mostra o compromisso entre detectar mais fraudes e gerar mais alertas falsos.
 
 ---
 
 ## 🔮 Como usar o modelo salvo
+
+Depois de executar o notebook até a Parte 5 a partir da pasta raiz, os artefatos estarão em `ml/modelo_fraude.joblib` e `ml/colunas.joblib`. A função `prever` é criada no próprio notebook e recebe os dados de uma nova transação.
 
 ```python
 import joblib
@@ -121,22 +125,9 @@ import pandas as pd
 modelo = joblib.load("ml/modelo_fraude.joblib")
 colunas = joblib.load("ml/colunas.joblib")
 
-transacao = {
-    "data_hora": "2026-10-15 03:12",
-    "idade_cliente": 67,
-    "tipo_conta": "corrente",
-    "tipo_transacao": "transferencia",
-    "modalidade": "pix",
-    "categoria": "outros",
-    "valor": 4800.00,
-    "saldo_antes": 5200.00,
-    "destino_novo": "sim",
-    "idade_conta_destino_dias": 2,
-    "transacoes_24h": 6,
-}
-
-prever(transacao)
-# {'suspeita': True, 'probabilidade': 0.87}
+# No notebook, use a função prever() depois de executar as células da Parte 5:
+# resultado = prever(transacao, limiar=0.3)
+# print(resultado)
 ```
 
 ---
