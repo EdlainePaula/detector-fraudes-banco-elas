@@ -1,6 +1,29 @@
+# Python
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+
+# Java / Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+
+# Front
+node_modules/
+dist/
+
+# Segredos: NUNCA subir (chave do Groq, segredo do JWT...)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
 
 # Enunciado do projeto
 *.pdf
