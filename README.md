@@ -1,12 +1,25 @@
-# 🛡️ Detector de Fraudes do Banco Elas
+# 🛡️ Banco Elas: Sistema Bancário Antifraude
 
 > **Equipe 3:**  Belinessa, Camila Lopes, Edlaine, Júnia, Vitoria Moraes(Karen) e Taomara
 
-Modelo de Machine Learning em Python que analisa transações bancárias e decide se cada uma é **suspeita de fraude** ou **normal**. Ele será o "cérebro" que, no Projeto Final, vai barrar transações suspeitas antes que o dinheiro saia da conta da cliente.
+Banco digital que **protege a cliente contra golpes**. Além das operações de um banco (clientes, contas, depósitos, saques, Pix e TED), o sistema analisa cada transação com um **modelo de Machine Learning** treinado pela equipe e retém as suspeitas antes que o dinheiro saia da conta.
+
+### 🧩 Módulos
+
+| Módulo | O que faz |
+|--------|-----------|
+| 🏦 **Banco** | Clientes, contas e transações com regras de negócio (API Java/Spring) |
+| 🔎 **Detector de fraudes** | Modelo de ML (Python) que calcula a probabilidade de fraude e explica o motivo da retenção |
+| 🌙 **Madrugada Protegida** | Limite de Pix noturno, criado a partir do padrão de golpe que descobrimos nos dados |
+| 💬 **Elô, a assistente** | Chat com IA (Spring AI + Groq) que orienta a cliente sobre golpes e transações retidas |
+| 🚨 **Estou sofrendo um golpe** | Bloqueio de emergência da conta com orientação dos próximos passos |
+| 🔐 **Acesso** | Login com JWT e perfis (cliente, analista e admin) |
+
+> 📋 Andamento e divisão do trabalho: [`docs/PLANO.md`](docs/PLANO.md)
 
 ---
 
-## 📌 Sobre o projeto
+## 🔎 Módulo de ML: o detector de fraudes (Projeto 3)
 
 - **Base de dados:** `transacoes_equipe_07.csv`: cerca de 1.300 transações simuladas de maio a outubro de 2026.
 - **Desafio:** apenas **~4%** das transações são fraudes, e cada equipe tem um tipo de golpe diferente escondido na base.
@@ -23,26 +36,59 @@ As fraudes se concentram durante a madrugada, principalmente entre 0h e 4h, com 
 
 ```
 .
+├── backend/                       # API Java/Spring Boot (Projeto Final)
+│   ├── src/main/java/br/com/bancoelas/
+│   │   ├── model/                 # Entidades JPA
+│   │   ├── dto/                   # Dados de entrada e saída da API
+│   │   ├── repository/            # Acesso ao banco
+│   │   ├── service/               # Regras de negócio
+│   │   ├── controller/            # Endpoints REST
+│   │   ├── exception/             # Tratamento de erros
+│   │   └── config/                # Swagger, CORS, dados iniciais
+│   └── mvnw / mvnw.cmd            # Maven Wrapper (não precisa instalar o Maven)
 ├── ml/
 │   ├── projeto.ipynb              # Notebook com todas as etapas (limpeza → modelo → previsão)
 │   ├── transacoes_equipe_07.csv   # Base de dados da equipe
 │   ├── modelo_fraude.joblib       # Modelo treinado (gerado na Parte 5)
 │   └── colunas.joblib             # Colunas usadas pelo modelo
-├── requirements.txt               # Bibliotecas e versões usadas
-├── .gitignore
+├── docs/
+│   ├── PLANO.md                   # Divisão do trabalho, dependências e tarefas
+│   └── CONTRATO-API.md            # Endpoints e JSONs combinados com o front
+├── CONTRIBUTING.md                # Como rodar, fluxo do Git e padrão de código
+├── .env.example                   # Variáveis de ambiente (copiar para .env)
+├── requirements.txt               # Bibliotecas Python e versões usadas
 └── README.md
 ```
 
 ---
 
-## ⚙️ Como rodar o projeto
+## 🚀 Como rodar a API do banco
+
+**Pré-requisito:** Java 17 ou superior.
+
+```powershell
+git clone https://github.com/JuniaBS/banco-elas.git
+cd banco-elasackend
+.\mvnw.cmd spring-boot:run
+```
+
+- Swagger: http://localhost:8080/swagger-ui.html
+- Console do banco (H2): http://localhost:8080/h2-console
+- Testes: `.\mvnw.cmd test`
+
+As chaves (Groq, JWT) ficam **só em variáveis de ambiente**: veja `.env.example`.
+Detalhes em [`CONTRIBUTING.md`](CONTRIBUTING.md) e o andamento em [`docs/PLANO.md`](docs/PLANO.md).
+
+---
+
+## ⚙️ Como rodar o notebook de ML
 
 **Pré-requisitos:** Python 3.11 ou superior e VS Code com as extensões *Python* e *Jupyter*. Se preferir, use o Jupyter Lab.
 
 ```powershell
 # 1. Clonar o repositório
-git clone https://github.com/JuniaBS/detector-fraudes-banco-elas.git
-cd detector-fraudes-banco-elas
+git clone https://github.com/JuniaBS/banco-elas.git
+cd banco-elas
 
 # 2. Criar e ativar o ambiente virtual
 py -3.11 -m venv .venv
