@@ -11,13 +11,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Transação da conta - Parte 2 (Taomara)
- */
 @Entity
 @Table(name = "transacoes")
 public class Transacao {
@@ -26,12 +22,14 @@ public class Transacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Toda transação pertence a uma conta. */
     @ManyToOne(optional = false)
-    @JoinColumn(name = "conta_id", nullable = false)
-    private Conta conta;
+    @JoinColumn(name = "conta_origem_id", nullable = false)
+    private Conta contaOrigem;
 
-    /** Dinheiro sempre em BigDecimal, nunca double. */
+    @ManyToOne
+    @JoinColumn(name = "conta_destino_id")
+    private Conta contaDestino;
+
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal valor;
 
@@ -39,21 +37,29 @@ public class Transacao {
     @Column(nullable = false, length = 20)
     private TipoTransacao tipo;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private StatusTransacao status;
+
+    @Column(length = 255)
+    private String motivoRetencao;
+
     @Column(length = 255)
     private String descricao;
 
     @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
-    /** Construtor vazio exigido pelo JPA. */
-    protected Transacao() {
+    public Transacao() {
     }
 
-    public Transacao(Conta conta, BigDecimal valor, TipoTransacao tipo, String descricao) {
-        this.conta = conta;
+    public Transacao(Conta contaOrigem, Conta contaDestino, BigDecimal valor, TipoTransacao tipo, String descricao) {
+        this.contaOrigem = contaOrigem;
+        this.contaDestino = contaDestino;
         this.valor = valor;
         this.tipo = tipo;
         this.descricao = descricao;
+        this.status = StatusTransacao.PENDENTE;
     }
 
     @PrePersist
@@ -61,29 +67,38 @@ public class Transacao {
         if (dataCriacao == null) {
             dataCriacao = LocalDateTime.now();
         }
+        if (status == null) {
+            status = StatusTransacao.PENDENTE;
+        }
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public Conta getConta() {
-        return conta;
-    }
+    public Conta getContaOrigem() { return contaOrigem; }
+    public void setContaOrigem(Conta contaOrigem) { this.contaOrigem = contaOrigem; }
 
-    public BigDecimal getValor() {
-        return valor;
-    }
+    public Conta getContaDestino() { return contaDestino; }
+    public void setContaDestino(Conta contaDestino) { this.contaDestino = contaDestino; }
 
-    public TipoTransacao getTipo() {
-        return tipo;
-    }
+    public BigDecimal getValor() { return valor; }
+    public void setValor(BigDecimal valor) { this.valor = valor; }
 
-    public String getDescricao() {
-        return descricao;
-    }
+    public TipoTransacao getTipo() { return tipo; }
+    public void setTipo(TipoTransacao tipo) { this.tipo = tipo; }
 
-    public LocalDateTime getDataCriacao() {
-        return dataCriacao;
-    }
+    public StatusTransacao getStatus() { return status; }
+    public void setStatus(StatusTransacao status) { this.status = status; }
+
+    public String getMotivoRetencao() { return motivoRetencao; }
+    public void setMotivoRetencao(String motivoRetencao) { this.motivoRetencao = motivoRetencao; }
+
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+
+    public LocalDateTime getDataCriacao() { return dataCriacao; }
+    public void setDataCriacao(LocalDateTime dataCriacao) { this.dataCriacao = dataCriacao; }
+
+    // Compatibilidade com seu código antigo
+    public Conta getConta() { return contaOrigem; }
 }

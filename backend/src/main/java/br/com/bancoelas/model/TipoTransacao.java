@@ -5,5 +5,6 @@ public enum TipoTransacao {
     DEPOSITO,
     SAQUE,
     TRANSFERENCIA,
+    TED,
     PIX
 }

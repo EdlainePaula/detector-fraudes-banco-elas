@@ -7,12 +7,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Cliente dona da conta - Parte 2 (Taomara)
- */
 @Entity
 @Table(name = "clientes")
 public class Cliente {
@@ -21,26 +18,25 @@ public class Cliente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Nome completo da cliente */
     @Column(nullable = false, length = 100)
     private String nome;
 
-    /** Regra de negócio: não podem existir duas clientes com o mesmo CPF. */
     @Column(nullable = false, unique = true, length = 11)
     private String cpf;
 
-    /** Regra de negócio: não podem existir duas clientes com o mesmo e-mail. */
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
     @Column(length = 20)
     private String telefone;
 
+    @Column(name = "data_nascimento")
+    private LocalDate dataNascimento;
+
     @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
-    /** Construtor vazio exigido pelo JPA. */
-    protected Cliente() {
+    public Cliente() {
     }
 
     public Cliente(String nome, String cpf, String email, String telefone) {
@@ -57,39 +53,24 @@ public class Cliente {
         }
     }
 
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public String getNome() {
-        return nome;
-    }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
 
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
+    public String getCpf() { return cpf; }
+    public void setCpf(String cpf) { this.cpf = cpf; }
 
-    public String getCpf() {
-        return cpf;
-    }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
 
-    public String getEmail() {
-        return email;
-    }
+    public String getTelefone() { return telefone; }
+    public void setTelefone(String telefone) { this.telefone = telefone; }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+    public LocalDate getDataNascimento() { return dataNascimento; }
+    public void setDataNascimento(LocalDate dataNascimento) { this.dataNascimento = dataNascimento; }
 
-    public String getTelefone() {
-        return telefone;
-    }
-
-    public void setTelefone(String telefone) {
-        this.telefone = telefone;
-    }
-
-    public LocalDateTime getDataCriacao() {
-        return dataCriacao;
-    }
+    public LocalDateTime getDataCriacao() { return dataCriacao; }
+    public void setDataCriacao(LocalDateTime dataCriacao) { this.dataCriacao = dataCriacao; }
 }
