@@ -7,6 +7,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -46,6 +48,10 @@ public class Conta {
 
     @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
+
+        @ManyToOne
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
 
     /** Construtor vazio exigido pelo JPA. */
     protected Conta() {
@@ -107,4 +113,13 @@ public class Conta {
     public LocalDateTime getDataCriacao() {
         return dataCriacao;
     }
+
+        public Cliente getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
+    }
+    
 }

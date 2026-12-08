@@ -1,6 +1,7 @@
 package br.com.bancoelas.service;
 
 import br.com.bancoelas.dto.TransacaoRequestDTO;
+import br.com.bancoelas.dto.ResultadoAnalise;
 import br.com.bancoelas.exception.RegraNegocioException;
 import br.com.bancoelas.model.*;
 import br.com.bancoelas.repository.ContaRepository;
@@ -15,10 +16,16 @@ import java.util.List;
 public class TransacaoService {
     private final ContaRepository contaRepo;
     private final TransacaoRepository transacaoRepo;
+    private final AnaliseFraudeService analiseFraudeService;
+    private final AlertaFraudeService alertaFraudeService;
 
-    public TransacaoService(ContaRepository contaRepo, TransacaoRepository transacaoRepo) {
+    public TransacaoService(ContaRepository contaRepo, TransacaoRepository transacaoRepo,
+                            AnaliseFraudeService analiseFraudeService,
+                            AlertaFraudeService alertaFraudeService) {
         this.contaRepo = contaRepo;
         this.transacaoRepo = transacaoRepo;
+        this.analiseFraudeService = analiseFraudeService;
+        this.alertaFraudeService = alertaFraudeService;
     }
 
     public List<Transacao> listarRetidas() {
@@ -82,6 +89,18 @@ public class TransacaoService {
             return salvarTransacao(origem, destino, tipo, valor, StatusTransacao.RETIDA, motivo, descricao);
         }
 
+                // Parte 3: análise de fraude com o modelo de ML (API Python)
+        Transacao previa = new Transacao(origem, destino, valor, tipo, descricao);
+        ResultadoAnalise analise = analiseFraudeService.analisar(previa);
+        if (analise.suspeita()) {
+            String motivo = "ANALISE_DE_FRAUDE: " + Math.round(analise.probabilidade() * 100)
+                    + "% de chance de fraude."
+                    + (analise.motivos().isEmpty() ? "" : " " + String.join("; ", analise.motivos()));
+            Transacao retida = salvarTransacao(origem, destino, tipo, valor, StatusTransacao.RETIDA, motivo, descricao);
+            alertaFraudeService.criar(retida, analise);
+            return retida;
+        }
+        
         origem.setSaldo(origem.getSaldo().subtract(valor));
         destino.setSaldo(destino.getSaldo().add(valor));
         contaRepo.save(origem);

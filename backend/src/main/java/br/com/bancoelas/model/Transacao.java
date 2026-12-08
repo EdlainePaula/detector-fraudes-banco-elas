@@ -41,6 +41,10 @@ public class Transacao {
     @Column(nullable = false, length = 20)
     private StatusTransacao status;
 
+        @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Categoria categoria = Categoria.OUTROS;
+
     @Column(length = 255)
     private String motivoRetencao;
 
@@ -89,6 +93,9 @@ public class Transacao {
 
     public StatusTransacao getStatus() { return status; }
     public void setStatus(StatusTransacao status) { this.status = status; }
+
+        public Categoria getCategoria() { return categoria; }
+    public void setCategoria(Categoria categoria) { this.categoria = categoria; }
 
     public String getMotivoRetencao() { return motivoRetencao; }
     public void setMotivoRetencao(String motivoRetencao) { this.motivoRetencao = motivoRetencao; }
