@@ -3,6 +3,9 @@ package br.com.bancoelas.service;
 import br.com.bancoelas.dto.ChatRequest;
 import br.com.bancoelas.dto.ChatResponse;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -34,8 +37,13 @@ public class ChatService {
 
     @Autowired
     public ChatService(ChatClient.Builder chatClientBuilder) {
+        ChatMemory chatMemory = MessageWindowChatMemory.builder()
+                .maxMessages(20)
+                .build();
+
         this.chatClient = chatClientBuilder
                 .defaultSystem(SYSTEM_PROMPT)
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .build();
     }
 
@@ -46,6 +54,7 @@ public class ChatService {
     public ChatResponse conversar(ChatRequest request) {
         String resposta = chatClient.prompt()
                 .user(request.mensagem())
+                .advisors(advisor -> advisor.param(ChatMemory.CONVERSATION_ID, request.conversaId()))
                 .call()
                 .content();
 
