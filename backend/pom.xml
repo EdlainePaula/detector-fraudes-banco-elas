@@ -19,7 +19,7 @@
     <properties>
         <java.version>17</java.version>
         <springdoc.version>3.2.1</springdoc.version>
-        <!-- Parte 4 (Assistente) vai usar: <spring-ai.version>2.1.0</spring-ai.version> -->
+        <spring-ai.version>2.1.0</spring-ai.version>
     </properties>
 
     <dependencies>
@@ -72,7 +72,38 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- Assistente virtual (Spring AI + modelo compatível com OpenAI / Groq) -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+            <exclusions>
+                <!-- Evita conflito com swagger-core 3.0.0 usado pelo springdoc -->
+                <exclusion>
+                    <groupId>io.swagger.core.v3</groupId>
+                    <artifactId>swagger-annotations-jakarta</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
     </dependencies>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Mantém swagger-annotations 3.0.0 compatível com o springdoc 3.2.1 -->
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations</artifactId>
+                <version>3.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <build>
         <plugins>
